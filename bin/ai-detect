@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Wrapper for the ai-detect CLI installed in ../ai-detect/.venv.
+#
+# Usage: bin/ai-detect [ai-detect args...]
+#   bin/ai-detect --file draft.txt
+#   bin/ai-detect --text "some text"
+#   bin/ai-detect --json --file draft.txt
+#   bin/ai-detect --model light --file draft.txt
+#
+# Runs offline by default (HF_HUB_OFFLINE=1) so nothing touches the network once
+# the models are cached. Set HF_HUB_OFFLINE=0 to allow a model download.
+set -euo pipefail
+
+# Resolve this script's real directory, following symlinks (so it can be
+# symlinked onto PATH).
+src="${BASH_SOURCE[0]}"
+while [[ -L "$src" ]]; do
+  dir="$(cd -P "$(dirname "$src")" && pwd)"
+  src="$(readlink "$src")"
+  [[ "$src" != /* ]] && src="$dir/$src"
+done
+script_dir="$(cd -P "$(dirname "$src")" && pwd)"
+
+repo_dir="${AI_DETECT_HOME:-$script_dir/../ai-detect}"
+bin="$repo_dir/.venv/bin/ai-detect"
+
+if [[ ! -x "$bin" ]]; then
+  echo "ai-detect: CLI not found at $bin" >&2
+  echo "  set it up with: cd \"$repo_dir\" && python3 -m venv .venv && .venv/bin/pip install '.[light]'" >&2
+  exit 127
+fi
+
+export HF_HUB_OFFLINE="${HF_HUB_OFFLINE:-1}"
+export TRANSFORMERS_OFFLINE="${TRANSFORMERS_OFFLINE:-$HF_HUB_OFFLINE}"
+
+exec "$bin" "$@"

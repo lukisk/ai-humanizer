@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Wrapper for the Open Pangram (EditLens) detector in ../editlens/.
+#
+# Usage: bin/editlens [args...]
+#   bin/editlens --file draft.txt
+#   bin/editlens --file README.md --markdown --paragraphs
+#   bin/editlens --json --text "some text"
+#   bin/editlens --model llama --file draft.txt    (or EDITLENS_MODEL=llama)
+#
+# Models: roberta (default, pangram/editlens_roberta-large) and llama
+# (pangram/editlens_Llama-3.2-3B on meta-llama/Llama-3.2-3B).
+# Runs offline by default (HF_HUB_OFFLINE=1) once the models are cached.
+# First run of a model: HF_HUB_OFFLINE=0 bin/editlens --model <m> --text "warm up"
+# (needs `hf auth login` and accepted terms on the Hugging Face repos).
+# License: CC BY-NC-SA 4.0, non-commercial use only.
+set -euo pipefail
+
+src="${BASH_SOURCE[0]}"
+while [[ -L "$src" ]]; do
+  dir="$(cd -P "$(dirname "$src")" && pwd)"
+  src="$(readlink "$src")"
+  [[ "$src" != /* ]] && src="$dir/$src"
+done
+script_dir="$(cd -P "$(dirname "$src")" && pwd)"
+
+home="${EDITLENS_HOME:-$script_dir/../editlens}"
+py="$home/.venv/bin/python"
+
+if [[ ! -x "$py" ]]; then
+  echo "editlens: venv not found at $home/.venv" >&2
+  echo "  set it up with: cd \"$home\" && uv venv --python 3.12 .venv && uv pip install --python .venv/bin/python torch transformers peft emoji safetensors huggingface_hub" >&2
+  exit 127
+fi
+
+export HF_HUB_OFFLINE="${HF_HUB_OFFLINE:-1}"
+export TRANSFORMERS_OFFLINE="${TRANSFORMERS_OFFLINE:-$HF_HUB_OFFLINE}"
+export PYTORCH_ENABLE_MPS_FALLBACK="${PYTORCH_ENABLE_MPS_FALLBACK:-1}"
+
+exec "$py" "$home/editlens_detect.py" "$@"

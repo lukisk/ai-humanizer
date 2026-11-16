@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Wrapper for humanize/humanize.py: LLM rewrite loop checked by ai-detect and editlens.
+#
+# Usage: bin/humanize [file] [-o out] [--max-rounds N] [...]   (see bin/humanize --help)
+#   bin/humanize draft.md -o draft-human.md
+#   pbpaste | bin/humanize | pbcopy
+set -euo pipefail
+
+src="${BASH_SOURCE[0]}"
+while [[ -L "$src" ]]; do
+  dir="$(cd -P "$(dirname "$src")" && pwd)"
+  src="$(readlink "$src")"
+  [[ "$src" != /* ]] && src="$dir/$src"
+done
+script_dir="$(cd -P "$(dirname "$src")" && pwd)"
+
+exec python3 "$script_dir/../humanize/humanize.py" "$@"

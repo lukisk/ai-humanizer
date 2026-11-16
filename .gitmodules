@@ -1,0 +1,3 @@
+[submodule "ai-detect"]
+	path = ai-detect
+	url = https://github.com/houtini-ai/ai-detect

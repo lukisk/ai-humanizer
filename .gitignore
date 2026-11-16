@@ -1,0 +1,15 @@
+# Virtual environments and Python leftovers
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+
+# Local test inputs (not part of the tool)
+test/
+test-app-readme.md
+
+# Never commit LLM credentials
+config.json
+.env
+.DS_Store

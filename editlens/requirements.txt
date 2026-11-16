@@ -1,0 +1,7 @@
+# EditLens detector (Python 3.12; tested with torch 2.15, transformers 5.23, peft 0.21)
+torch>=2.4
+transformers>=4.46
+peft>=0.13
+safetensors
+huggingface_hub
+emoji
